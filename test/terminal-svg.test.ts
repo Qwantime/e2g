@@ -23,6 +23,14 @@ describe("terminal svg", () => {
     expect(svg).toMatch(/<text x="38\.40"[^>]*>a<\/text>/);
   });
 
+  it("places emoji on two cells, so the borders of a table stay in line", async () => {
+    const { svg } = await renderTerminal("│ 🚀 │ ✅ │\n│ ab │ cd │");
+    const right = [
+      ...svg.matchAll(/<text x="([\d.]+)"[^>]*textLength="([\d.]+)"[^>]*>[^<]*│<\/text>/g),
+    ].map(([, x, length]) => (Number(x) + Number(length)).toFixed(2));
+    expect(new Set(right.slice(-2))).toEqual(new Set(["105.60"]));
+  });
+
   it("hides concealed text", async () => {
     const { svg } = await renderTerminal("\x1b[8msecret\x1b[0mok");
     expect(svg).not.toContain("secret");
@@ -121,6 +129,10 @@ describe("terminal svg", () => {
     const wide = snapshot(term, { viewport: true, replace: [[/abc/, "あい"]] });
     expect(wide.text).toBe("日本語 あ  末尾");
     expect(wide.svg).toMatch(/<text x="67\.20"[^>]*textLength="19\.20"[^>]*>あ<\/text>/);
+    const emoji = snapshot(term, { viewport: true, replace: [[/abc/, "🚀✅"]] });
+    expect(emoji.text).toBe("日本語 🚀  末尾");
+    const flag = snapshot(term, { viewport: true, replace: [[/abc/, "🇯🇵"]] });
+    expect(flag.text).toBe("日本語 🇯🇵  末尾");
     term.dispose();
   });
 

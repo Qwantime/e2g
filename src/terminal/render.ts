@@ -1,3 +1,4 @@
+import unicode11 from "@xterm/addon-unicode11";
 import xterm from "@xterm/headless";
 import type { IBufferCell, Terminal as HeadlessTerminal } from "@xterm/headless";
 import { contentWidth, paintedWidth, replaceRow, rowText, type Replacement } from "./replace.js";
@@ -24,13 +25,17 @@ const DEFAULT_SCROLLBACK = 10_000;
 export function createTerminal(
   options: Pick<RenderOptions, "cols" | "rows" | "scrollback"> & { convertEol?: boolean } = {},
 ): HeadlessTerminal {
-  return new xterm.Terminal({
+  const term = new xterm.Terminal({
     cols: options.cols ?? DEFAULT_COLS,
     rows: options.rows ?? DEFAULT_ROWS,
     scrollback: options.scrollback ?? DEFAULT_SCROLLBACK,
     allowProposedApi: true,
     convertEol: options.convertEol ?? true,
   });
+  // xterm's default widths are from Unicode 6, where an emoji is one column; programs align for two
+  term.loadAddon(new unicode11.Unicode11Addon());
+  term.unicode.activeVersion = "11";
+  return term;
 }
 
 function readRow(term: HeadlessTerminal, y: number, scratch: IBufferCell): CellRow {
