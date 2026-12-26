@@ -16,7 +16,8 @@ const WIDE_RANGES: [number, number][] = [
 function charWidth(char: string): 0 | 1 | 2 {
   const code = char.codePointAt(0)!;
   if ((code >= 0x300 && code <= 0x36f) || (code >= 0x200b && code <= 0x200f)) return 0;
-  if (/\p{Emoji_Presentation}/u.test(char)) return 2;
+  // A flag is two regional indicators of one column each
+  if (/(?!\p{Regional_Indicator})\p{Emoji_Presentation}/u.test(char)) return 2;
   return WIDE_RANGES.some(([lo, hi]) => code >= lo && code <= hi) ? 2 : 1;
 }
 

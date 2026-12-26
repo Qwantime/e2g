@@ -131,6 +131,8 @@ describe("terminal svg", () => {
     expect(wide.svg).toMatch(/<text x="67\.20"[^>]*textLength="19\.20"[^>]*>あ<\/text>/);
     const emoji = snapshot(term, { viewport: true, replace: [[/abc/, "🚀✅"]] });
     expect(emoji.text).toBe("日本語 🚀  末尾");
+    const flag = snapshot(term, { viewport: true, replace: [[/abc/, "🇯🇵"]] });
+    expect(flag.text).toBe("日本語 🇯🇵  末尾");
     term.dispose();
   });
 
